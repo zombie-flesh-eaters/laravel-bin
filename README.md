@@ -5,6 +5,7 @@ laravel bin is an experimental Linux x86-64 native executable built from literal
 | Request | Response |
 | --- | --- |
 | `GET /` | `200` static HTML “Hello, world!” page |
+| `GET /middleware` | Demo gate returns `403` unless `X-Demo: pass` is present, then serves a `200` HTML page |
 | `GET /api/health` | `200` JSON status and version |
 | `GET /api/users` | `200` static JSON user collection |
 | `POST /api/login` | Compares the raw 32-byte body with `config/auth.key`, returns a random bearer token, and appends an issue event |
@@ -27,6 +28,8 @@ In another terminal, check the API:
 curl -i http://127.0.0.1:18080/api/health
 curl -i http://127.0.0.1:18080/api/users
 curl -i http://127.0.0.1:18080/
+curl -i http://127.0.0.1:18080/middleware
+curl -i -H 'X-Demo: pass' http://127.0.0.1:18080/middleware
 ```
 
 To use Docker Compose:
