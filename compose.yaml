@@ -1,0 +1,11 @@
+services:
+  laravel-bin:
+    image: debian:bookworm-slim
+    working_dir: /app
+    ports:
+      - "127.0.0.1:${LARAVEL_BIN_PORT:-18081}:18080"
+    volumes:
+      - ./dist/laravel-bin:/app/laravel-bin:ro
+      - ./config/auth.key:/app/config/auth.key:ro
+      - ./data:/app/data
+    entrypoint: ["/app/laravel-bin"]
