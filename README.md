@@ -4,6 +4,7 @@ laravel bin is an experimental Linux x86-64 native executable built from literal
 
 | Request | Response |
 | --- | --- |
+| `GET /` | `200` static HTML “Hello, world!” page |
 | `GET /api/health` | `200` JSON status and version |
 | `GET /api/users` | `200` static JSON user collection |
 | `POST /api/login` | Compares the raw 32-byte body with `config/auth.key`, returns a random bearer token, and appends an issue event |
@@ -25,6 +26,7 @@ In another terminal, check the API:
 ```sh
 curl -i http://127.0.0.1:18080/api/health
 curl -i http://127.0.0.1:18080/api/users
+curl -i http://127.0.0.1:18080/
 ```
 
 To use Docker Compose:
@@ -34,7 +36,7 @@ To use Docker Compose:
 docker compose up -d
 ```
 
-Compose publishes container port 18080 on host loopback port 18081 by default. Set `LARAVEL_BIN_PORT` to choose another host port. The container stores token events in the mounted `data/auth.log` file. Try the auth flow:
+Compose publishes container port 18080 on host port 18081 on all interfaces by default, so the page is available at `http://10.10.20.21:18081/` from a machine that can reach that host. Set `LARAVEL_BIN_PORT` to choose another host port or `LARAVEL_BIN_BIND` to limit which host interface accepts connections (for example, `127.0.0.1`). The container stores token events in the mounted `data/auth.log` file. Try the auth flow:
 
 ```sh
 curl -i -H 'Content-Type: application/octet-stream' \
@@ -55,4 +57,4 @@ The server accepts one bounded read per connection, handles one connection at a 
 
 ## Verification
 
-The ELF is 2260 bytes. `readelf` reports one `ET_EXEC` x86-64 `PT_LOAD` segment and no interpreter. The auth code and response data were inspected with `objdump`. This managed shell denies `socket()` with `EPERM`; the executable now detects that startup failure and exits with status 1. `strace` is unavailable, and Docker denied replacing the pre-existing container because access to its daemon socket is restricted. The old container still serves the health route, but the updated auth flow and resource/throughput measurements remain unverified here. Run `tests/smoke.sh` on an unrestricted Linux x86-64 host.
+The executable is a static x86-64 `ET_EXEC` with one `PT_LOAD` segment and no interpreter. The auth flow and resource/throughput measurements have not been live-tested in this managed environment. Run `tests/smoke.sh` on an unrestricted Linux x86-64 host.

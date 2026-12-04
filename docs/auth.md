@@ -1,6 +1,6 @@
 # Bearer-token demo authentication
 
-Barevel has a small bootstrap-key login flow implemented in handwritten x86-64 machine code. It is a local proof of concept and is not production authentication.
+laravel bin has a small bootstrap-key login flow implemented in handwritten x86-64 machine code. It is a local proof of concept and is not production authentication.
 
 ## Flow
 
@@ -9,17 +9,17 @@ Barevel has a small bootstrap-key login flow implemented in handwritten x86-64 m
 - `POST /api/logout` requires an active bearer token and appends a revocation event. Reusing the token then receives `401`.
 - The most recent log record is the only active session. A subsequent login invalidates the prior token. The state survives process restarts because each request checks the persisted final record.
 
-Create the key and log with `scripts/init-auth.sh`. The key is 32 random bytes and both files use mode 0600. The log path is `data/auth.log`; Compose mounts `data/` as persistent writable storage. The service binds inside the container while Compose publishes it on host loopback.
+Create the key and log with `scripts/init-auth.sh`. The key is 32 random bytes and both files use mode 0600. The log path is `data/auth.log`; Compose mounts `data/` as persistent writable storage. The service binds inside the container while Compose publishes host port 18081 on all interfaces by default. Set `LARAVEL_BIN_BIND=127.0.0.1` to restrict it to the host loopback interface.
 
 A quick manual run after `docker compose up -d`:
 
 ```sh
 curl -i -H 'Content-Type: application/octet-stream' \
-  --data-binary @config/auth.key http://127.0.0.1:18081/api/login
+  --data-binary @config/auth.key http://10.10.20.21:18081/api/login
 curl -i -H 'Authorization: Bearer TOKEN_FROM_LOGIN' \
-  http://127.0.0.1:18081/api/user
+  http://10.10.20.21:18081/api/user
 curl -i -X POST -H 'Authorization: Bearer TOKEN_FROM_LOGIN' \
-  http://127.0.0.1:18081/api/logout
+  http://10.10.20.21:18081/api/logout
 ```
 
 `tests/smoke.sh` automates valid and invalid login, protected access, restart persistence, logout, and revocation checks on an unrestricted Linux x86-64 host. It uses a temporary copy of the binary, key, and log so it does not overwrite the running application’s auth log.
