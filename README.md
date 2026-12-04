@@ -2,6 +2,8 @@
 
 laravel bin is an experimental Linux x86-64 native executable built from literal machine-code bit strings. It binds to `0.0.0.0:18080`, handles one request at a time, reads at most 4096 bytes per request, and closes each connection.
 
+> **A friendly warning:** This is a joke, not Laravel. It is still real machine code that opens a network port. Maybe don't run it unless you know why you're running it—and definitely don't expect Composer to rescue you.
+
 | Request | Response |
 | --- | --- |
 | `GET /` | `200` static HTML “Hello, world!” page |
@@ -13,7 +15,9 @@ laravel bin is an experimental Linux x86-64 native executable built from literal
 | `POST /api/logout` | Appends a revocation event and returns `200` for the active token |
 | Other requests | `404` JSON response |
 
-This remains a narrow proof of concept rather than the complete Laravel-inspired framework. It has no CLI, configurable port, binary route table, template engine, or multi-user/password authentication. Request matching and response dispatch are encoded in the machine-code stream.
+## Binary MVC build
+
+`./build.sh` combines the reusable `core/` sections with `apps/hello/` into one ELF. The app contains binary route records, controllers, model data, and views; routes dispatch to controller offsets or shared core handlers. The user-list controller returns its serialized model response, while page controllers return static view bytes. The linker currently uses a fixed section layout, so arbitrary app modules, route parameters, dynamic templates, and multi-user authentication are not supported yet. See [docs/design.md](docs/design.md) for the section layout and controller interface.
 
 ## Build and run
 

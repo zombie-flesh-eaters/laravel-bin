@@ -40,4 +40,4 @@ The token is stored in plaintext in the log. Anyone who can read the log can imp
 
 ## Machine-code behavior
 
-`src/auth.bits` checks the method and path for login/logout, compares the login body with the key read at startup, generates and encodes the token, appends issue records, and writes the JSON response. `src/auth-validate.bits` scans the bounded request buffer for the bearer header, reads and validates the final log record, and dispatches the protected response or logout append. Its relative branches target the shared 401 response path or shared response writer in `src/core.bits`.
+`core/auth.bits` checks login/logout requests, compares the login body with the key read at startup, generates and encodes the token, appends issue records, and writes the JSON response. `core/auth-validate.bits` scans the bounded request buffer for the bearer header, reads and validates the final log record, and dispatches the protected response or logout append. Its relative branches target the shared 401 response path or response writer in `core/server.bits`.
